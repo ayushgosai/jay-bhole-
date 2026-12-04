@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  updatedAt    DateTime @updatedAt
+}
+
+model SchoolSettings {
+  id            String   @id @default("singleton")
+  schoolName    String   @default("DriveSchool Pro Academy")
+  logoUrl       String?
+  address       String   @default("Main Highway Road, Near City Center, Mumbai 400001")
+  phone         String   @default("+91 98765 43210")
+  email         String?  @default("contact@driveschoolpro.com")
+  gstin         String?  @default("27AAAAA0000A1Z5")
+  licenceNo     String?  @default("MH-01-DS-2026-99")
+  invoicePrefix String   @default("DS")
+  feeConfig     String   @default("{\"TEN_DAYS\": 1500, \"TWENTYONE_DAYS\": 2500}")
+  updatedAt     DateTime @updatedAt
+}
+
+model Student {
+  id         String       @id @default(cuid())
+  name       String
+  surname    String
+  fullName   String
+  mobile     String       @unique
+  address    String?
+  startDate  DateTime
+  endDate    DateTime
+  timeSlot   String
+  courseDays String       // TEN_DAYS | TWENTYONE_DAYS
+  totalFee   Int
+  status     String       @default("ONGOING") // ONGOING | COMPLETED | CANCELLED
+  payments   Payment[]
+  attendance Attendance[]
+  invoices   Invoice[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([fullName])
+  @@index([mobile])
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount    Int
+  method    String   // ONLINE | OFFLINE
+  sequence  Int      // 1 = first (locked), 2+ = added later
+  reference String?
+  receiptNo String   @unique
+  paidAt    DateTime @default(now())
+
+  @@index([studentId, sequence])
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime
+  dayNumber Int
+  status    String   @default("NOT_MARKED") // PRESENT | ABSENT | HOLIDAY | NOT_MARKED
+  remark    String?
+  markedAt  DateTime @updatedAt
+
+  @@unique([studentId, date])
+  @@index([date])
+}
+
+model Invoice {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  invoiceNo  String   @unique
+  issuedAt   DateTime @default(now())
+  snapshot   String   // JSON string snapshot of student + payments at issue time
+  total      Int
+  paidAmount Int
+  balance    Int
+}
