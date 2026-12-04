@@ -40,9 +40,18 @@ export async function loginAction(formData: FormData) {
   const { username, password, rememberMe } = parsed.data;
 
   // 3. Timing-safe lookup
-  const user = await prisma.adminUser.findUnique({
-    where: { username },
-  });
+  let user = null;
+  try {
+    user = await prisma.adminUser.findUnique({
+      where: { username },
+    });
+  } catch (err) {
+    console.error("[loginAction] Database error:", err);
+    return {
+      ok: false,
+      error: "Unable to connect to the database. Please verify MONGODB_URI and network access.",
+    };
+  }
 
   // Always run bcrypt comparison to prevent user enumeration timing attacks
   const dummyHash = "$2a$12$e8k404wFzFk6qY54u4w37.3r3V11pC652D0vE6oJ6wJqN9F10q7F6";

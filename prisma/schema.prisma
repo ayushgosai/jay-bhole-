@@ -3,19 +3,19 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
 }
 
 model AdminUser {
-  id           String   @id @default(cuid())
+  id           String   @id @default(cuid()) @map("_id")
   username     String   @unique
   passwordHash String
   updatedAt    DateTime @updatedAt
 }
 
 model SchoolSettings {
-  id            String   @id @default("singleton")
+  id            String   @id @default("singleton") @map("_id")
   schoolName    String   @default("DriveSchool Pro Academy")
   logoUrl       String?
   address       String   @default("Main Highway Road, Near City Center, Mumbai 400001")
@@ -29,7 +29,7 @@ model SchoolSettings {
 }
 
 model Student {
-  id         String       @id @default(cuid())
+  id         String       @id @default(cuid()) @map("_id")
   name       String
   surname    String
   fullName   String
@@ -48,11 +48,10 @@ model Student {
   updatedAt  DateTime     @updatedAt
 
   @@index([fullName])
-  @@index([mobile])
 }
 
 model Payment {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   studentId String
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   amount    Int
@@ -66,7 +65,7 @@ model Payment {
 }
 
 model Attendance {
-  id        String   @id @default(cuid())
+  id        String   @id @default(cuid()) @map("_id")
   studentId String
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   date      DateTime
@@ -80,7 +79,7 @@ model Attendance {
 }
 
 model Invoice {
-  id         String   @id @default(cuid())
+  id         String   @id @default(cuid()) @map("_id")
   studentId  String
   student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   invoiceNo  String   @unique
